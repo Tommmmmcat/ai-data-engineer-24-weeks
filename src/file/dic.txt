@@ -1,0 +1,5 @@
+case = {
+    "case_id": 10001,
+    "case_name": "张某某盗窃案",
+    "status": "已结案"
+}
