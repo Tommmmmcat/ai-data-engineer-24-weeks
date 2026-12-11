@@ -1,0 +1,27 @@
+[
+    {
+        "case_id": 1001,
+        "case_name": "案件A",
+        "status": "已结案"
+    },
+    {
+        "case_id": 1002,
+        "case_name": "张某某盗窃案",
+        "status": "执行中"
+    },
+    {
+        "case_id": 1003,
+        "case_name": "案件C",
+        "status": "执行中"
+    },
+    {
+        "case_id": 1005,
+        "case_name": "抢劫案",
+        "status": "已结案"
+    },
+    {
+        "case_id": 1000,
+        "case_name": "asd",
+        "status": "b"
+    }
+]
