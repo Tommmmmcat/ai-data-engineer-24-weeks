@@ -15,17 +15,20 @@ def create_case(cases: list[dict], case_id: int,case_name: str, status: str) -> 
     cases.append({'case_id':case_id, 'case_name':case_name, 'status':status})
     return {'case_id':case_id, 'case_name':case_name, 'status':status}
 
-def find_case(cases: list[dict], case_id: int) -> dict | None:
+def find_case(cases: list[dict], case_id: int,include_history:bool=False) -> dict | None:
     for i in cases:
+        new_case = i.copy()
         if i["case_id"] == case_id:
-            return i
+            if not include_history:
+                new_case.pop("history",None)
+            return new_case
     return None
 
-def find_case_tool(cases: list[dict], case_id: int,include_history=False) -> dict | None:
-    # 第一步：检查 case_id 是否为整数
+def find_case_tool(cases: list[dict], case_id: int,include_history:bool=False) -> dict | None:
+    #第一步：检查 case_id 是否为整数
     # 提示：isinstance()
-    if not isinstance(case_id,int):
-        raise TypeError
+    if isinstance(case_id,bool) or not isinstance(case_id,int):
+        raise TypeError("case_id 必须是整数")
     # 第二步：检查 case_id 是否大于 0
     # 不符合条件时抛出 ValueError
     elif (case_id <= 0) :
