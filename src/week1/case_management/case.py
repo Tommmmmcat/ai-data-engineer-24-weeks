@@ -32,7 +32,7 @@ def find_case_tool(cases: list[dict], case_id: int,include_history:bool=False) -
     # 第二步：检查 case_id 是否大于 0
     # 不符合条件时抛出 ValueError
     elif (case_id <= 0) :
-        raise ValueError
+        raise ValueError("case_id 大于 0")
     # 第三步：调用原来的 find_case()
     # 提示：return
     else:

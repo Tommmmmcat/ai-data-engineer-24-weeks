@@ -35,13 +35,13 @@ try:
 except KeyError as e:
     print(e)
 
-find_case_info = {
-    "name": "find_case",
-    "description": "找到并返回案件信息 如果没有找到则返回None",
-    "parameters": {
-        "case_id": "integer"
-    }
-}
+# find_case_info = {
+#     "name": "find_case",
+#     "description": "找到并返回案件信息 如果没有找到则返回None",
+#     "parameters": {
+#         "case_id": "integer"
+#     }
+# }
 
 find_case_info = {
     "name": "find_case",
@@ -67,18 +67,31 @@ find_case_info = {
 }
 
 
-find_case_info = {
-    "name": "find_case",
-    "description": "根据案件编号查询案件信息。如果案件不存在，返回 None",
+create_case_info = {
+    "name": "create_case",
+    "description": "使用提供的案件信息创建案件。如果案件不存在，返回 None",
     "parameters": {
         # 参数整体的数据类型
-
+        "type": "object",
         # 参数属性定义
         "properties": {
             # 把你已经写对的 case_id 放到这里
+            "case_id": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "输入的案件代码"
+            },
+            "case_name": {
+                "type": "string",
+                "description": "案件名称"
+            },
+            "status": {
+                "type": "string",
+                "description": "案件状态"
+            }
         },
-
         # 必填参数
+        "required": ["case_id","case_name","status"]
     }
 }
 
