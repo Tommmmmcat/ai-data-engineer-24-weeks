@@ -37,8 +37,12 @@ data/processed/*
 outputs/*
 logs/*
 
+
 # Keep directory placeholders
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 !outputs/.gitkeep
 
+.env
+venv/
+__pycache__/
