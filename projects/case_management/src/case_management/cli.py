@@ -1,13 +1,19 @@
+"""交互式案件管理入口。退出时将案件保存到本地。"""
 
-from case import create_case,find_case,count_closed_cases,update_case_status
-from storage import load_cases,save_cases
 from pathlib import Path
 
+from case_management.case import (
+    count_closed_cases,
+    create_case,
+    find_case,
+    update_case_status,
+)
+from case_management.config import CASES_FILE
+from case_management.storage import load_cases, save_cases
 
-def main():
-    file=Path('./data/cases.json')
-    cases=load_cases(file)
-    # print(cases)
+
+def main(file: Path = CASES_FILE):
+    cases = load_cases(file)
     while True:
         print('==== 法院案件管理系统 ====')
         print("1. 创建案件")
@@ -35,7 +41,7 @@ def main():
                 print("请输入要查询的案件代码")
                 find_case_id = int(input())
                 case = find_case(cases,find_case_id)
-                if case == None:
+                if case is None:
                     print('当前案件未找到')
                 else:
                     print(case)
@@ -66,11 +72,5 @@ def main():
             break
 
 
-
-
-
 if __name__ == '__main__':
     main()
-
-
-

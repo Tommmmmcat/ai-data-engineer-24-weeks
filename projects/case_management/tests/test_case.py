@@ -1,7 +1,6 @@
-
 import pytest
 
-from case import (
+from case_management.case import (
     create_case,
     find_case,
     update_case_status,

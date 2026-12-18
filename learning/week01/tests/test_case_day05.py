@@ -1,4 +1,4 @@
-from case_learning import multiply,check_status
+from learning.week01.case_learning import multiply, check_status
 
 def test_multiply():
     assert multiply(3,4) == 12

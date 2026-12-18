@@ -1,0 +1,2 @@
+-e ./projects/case_management[test]
+requests>=2,<3

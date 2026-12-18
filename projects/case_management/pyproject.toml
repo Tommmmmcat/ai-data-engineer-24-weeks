@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "case-management"
+version = "0.1.0"
+description = "案件管理命令行工具与 Agent 练习"
+requires-python = ">=3.10"
+dependencies = [
+    "jsonschema>=4,<5",
+    "openai>=1,<4",
+    "python-dotenv>=1,<2",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -8,7 +8,7 @@ venv/
 env/
 .env
 .env.*
-/src/resource.env
+*.env
 !.env.example
 
 # Testing and tooling
@@ -33,6 +33,9 @@ dist/
 *.egg-info/
 
 # Local data and generated outputs
+/projects/case_management/data/*.json
+!/projects/case_management/data/cases.example.json
+/data/samples/*.json
 data/raw/*
 data/processed/*
 outputs/*
@@ -43,7 +46,3 @@ logs/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 !outputs/.gitkeep
-
-.env
-venv/
-__pycache__/

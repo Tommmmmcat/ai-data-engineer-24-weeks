@@ -1,11 +1,8 @@
 """Day 10 练习：分步观察模型如何请求工具、接收结果并回答问题。"""
 
-if __package__:
-    from .agent import MODEL, build_tool_message, create_client, example_cases
-    from .tools import llm_tools
-else:
-    from agent import MODEL, build_tool_message, create_client, example_cases
-    from tools import llm_tools
+from case_management.agent import build_tool_message, example_cases
+from case_management.config import create_client, get_model
+from case_management.tools import llm_tools
 
 
 def main():
@@ -15,7 +12,7 @@ def main():
     with create_client() as client:
         # 1. 将工具描述发给模型。auto 允许模型自行决定是否需要调用工具。
         response = client.chat.completions.create(
-            model=MODEL,
+            model=get_model(),
             messages=messages,
             tool_choice="auto",
             tools=llm_tools,
@@ -36,7 +33,7 @@ def main():
 
         # 4. 将用户问题、工具调用和执行结果一起发给模型，生成最终回答。
         final_response = client.chat.completions.create(
-            model=MODEL,
+            model=get_model(),
             messages=messages,
         )
         print(final_response.choices[0].message.content)

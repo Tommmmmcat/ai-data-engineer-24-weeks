@@ -1,28 +1,12 @@
 """案件 Agent 主程序。可直接运行，也可以导入 run_agent 处理单次请求。"""
 
 import json
-import os
 
-from dotenv import load_dotenv
 from openai import OpenAI
 
-if __package__:
-    from .dispatcher import dispatch_tool
-    from .tools import llm_tools, tool_schemas, tools
-else:
-    from dispatcher import dispatch_tool
-    from tools import llm_tools, tool_schemas, tools
-
-MODEL = "deepseek-flash"
-
-
-def create_client() -> OpenAI:
-    """运行时再读取密钥，导入模块和离线测试时无需连接模型。"""
-    load_dotenv()
-    api_key = os.getenv("DEEPSEEK_API_KEY")
-    if not api_key:
-        raise RuntimeError("请在环境变量或 .env 中设置 DEEPSEEK_API_KEY")
-    return OpenAI(api_key=api_key, base_url="https://api.deepseek.com", timeout=30)
+from case_management.config import create_client, get_model
+from case_management.dispatcher import dispatch_tool
+from case_management.tools import llm_tools, tool_schemas, tools
 
 
 def example_cases() -> list[dict]:
@@ -63,7 +47,7 @@ def run_agent(question: str, cases: list[dict], client: OpenAI) -> str:
     """处理一个问题，工具对案件的修改保留在调用方传入的列表中。"""
     messages = [{"role": "user", "content": question}]
     response = client.chat.completions.create(
-        model=MODEL, messages=messages, tools=llm_tools, tool_choice="auto"
+        model=get_model(), messages=messages, tools=llm_tools, tool_choice="auto"
     )
     message = response.choices[0].message
     if not message.tool_calls:
@@ -74,7 +58,7 @@ def run_agent(question: str, cases: list[dict], client: OpenAI) -> str:
     for tool_call in message.tool_calls:
         messages.append(build_tool_message(tool_call, cases))
 
-    final_response = client.chat.completions.create(model=MODEL, messages=messages)
+    final_response = client.chat.completions.create(model=get_model(), messages=messages)
     return final_response.choices[0].message.content or ""
 
 

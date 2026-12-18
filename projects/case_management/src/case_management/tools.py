@@ -1,9 +1,6 @@
 """集中管理工具函数、提供给模型的描述和本地校验规则。"""
 
-if __package__:
-    from .case import create_case, find_case_tool
-else:
-    from case import create_case, find_case_tool
+from case_management.case import create_case, find_case_tool
 
 
 find_case_info = {
