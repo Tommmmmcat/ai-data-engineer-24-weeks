@@ -8,6 +8,7 @@ venv/
 env/
 .env
 .env.*
+/src/resource.env
 !.env.example
 
 # Testing and tooling
