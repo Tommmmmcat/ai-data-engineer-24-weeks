@@ -4,40 +4,51 @@ from case_management.agent import build_tool_message, example_cases
 from case_management.config import create_client, get_model
 from case_management.tools import llm_tools
 
+from learning.week01.day06_main import main
 
-def main():
+
+def run_agent(question: str, max_iterations: int = 5) -> dict:
     cases = example_cases()
-    messages = [{"role": "user", "content": "帮我查询案件1001"}]
-
+    messages = [{"role": "user", "content": question}]
+    # max_iterations = 5
     with create_client() as client:
-        # 1. 将工具描述发给模型。auto 允许模型自行决定是否需要调用工具。
-        response = client.chat.completions.create(
-            model=get_model(),
-            messages=messages,
-            tool_choice="auto",
-            tools=llm_tools,
-        )
-        message = response.choices[0].message
-        if not message.tool_calls:
-            print(message.content)
-            return
+        for step in range(max_iterations):
+            # 1. 将工具描述发给模型。auto 允许模型自行决定是否需要调用工具。
+            response = client.chat.completions.create(
+                model=get_model(),
+                messages=messages,
+                tool_choice="auto",
+                tools=llm_tools,
+            )
+            message = response.choices[0].message
+            print(f"当前是{step+1}次循环，llm返回消息为 {message.tool_calls}")
+            # print(f"{message.tool_calls}")
+            if not message.tool_calls:
+                return{ "success": True,"status":"completed","message": "Agent 执行成功","data": message.content}
 
-        # 2. 保留模型发出的请求，下一轮才能将每条工具结果与原调用配对。
-        messages.append(message.model_dump(exclude_none=True))
+            # 2. 保留模型发出的请求，下一轮才能将每条工具结果与原调用配对。
+            messages.append(message.model_dump(exclude_none=True))
 
-        # 3. 在 build_tool_message 中解析 JSON 参数，再由 dispatcher 校验并执行。
-        #    每条结果都带有原调用的 ID，完整保留成功状态、错误信息和业务数据。
-        for tool_call in message.tool_calls:
-            tool_message = build_tool_message(tool_call, cases)
-            messages.append(tool_message)
+            # 3. 在 build_tool_message 中解析 JSON 参数，再由 dispatcher 校验并执行。
+            #    每条结果都带有原调用的 ID，完整保留成功状态、错误信息和业务数据。
+            for tool_call in message.tool_calls:
+                tool_message = build_tool_message(tool_call, cases)
+                messages.append(tool_message)
 
-        # 4. 将用户问题、工具调用和执行结果一起发给模型，生成最终回答。
-        final_response = client.chat.completions.create(
-            model=get_model(),
-            messages=messages,
-        )
-        print(final_response.choices[0].message.content)
+
+        else:
+            return {
+                "success": False,
+                "status": "max_iterations_exceeded",
+                "message": "Agent 已达到最大迭代次数",
+                "data": None
+            }
 
 
 if __name__ == "__main__":
-    main()
+    answer = run_agent("创建案件1003,案件名称为偷窃案，案件状态为已完结", 1)
+    assert answer["message"] == 'Agent 已达到最大迭代次数'
+    print(answer)
+    answer2 = run_agent("创建案件1003,案件名称为偷窃案，案件状态为已完结", 1)
+    assert answer["success"]
+
