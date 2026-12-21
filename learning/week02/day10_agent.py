@@ -7,9 +7,10 @@ from case_management.tools import llm_tools
 from learning.week01.day06_main import main
 
 
-def run_agent(question: str, max_iterations: int = 5) -> dict:
+def run_agent(question: str,conversation_id: str,sessions: dict, max_iterations: int = 5) -> dict:
     cases = example_cases()
-    messages = [{"role": "user", "content": question}]
+    messages = sessions.setdefault(conversation_id, [{"role": "user", "content": question}])
+    # messages = []
     # max_iterations = 5
     with create_client() as client:
         for step in range(max_iterations):
@@ -22,9 +23,13 @@ def run_agent(question: str, max_iterations: int = 5) -> dict:
             )
             message = response.choices[0].message
             print(f"当前是{step+1}次循环，llm返回消息为 {message.tool_calls}")
-            # print(f"{message.tool_calls}")
             if not message.tool_calls:
-                return{ "success": True,"status":"completed","message": "Agent 执行成功","data": message.content}
+                # print(f"当前对话{conversation_id}的，记录为{sessions}" )
+                # sessions[conversation_id] = messages
+                # print(sessions)
+                messages.append(message.model_dump(exclude_none=True))
+                print(messages)
+                return{ "success": True,"status":"completed","message": "Agent 执行成功","data": message}
 
             # 2. 保留模型发出的请求，下一轮才能将每条工具结果与原调用配对。
             messages.append(message.model_dump(exclude_none=True))
@@ -46,9 +51,7 @@ def run_agent(question: str, max_iterations: int = 5) -> dict:
 
 
 if __name__ == "__main__":
-    answer = run_agent("创建案件1003,案件名称为偷窃案，案件状态为已完结", 1)
-    assert answer["message"] == 'Agent 已达到最大迭代次数'
+    answer = run_agent("创建案件1003,案件名称为偷窃案，案件状态为已完结",conversation_id="001",sessions={},max_iterations=10)
     print(answer)
-    answer2 = run_agent("创建案件1003,案件名称为偷窃案，案件状态为已完结", 1)
-    assert answer["success"]
+
 
