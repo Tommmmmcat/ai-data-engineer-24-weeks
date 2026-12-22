@@ -7,9 +7,15 @@ from case_management.tools import llm_tools
 from learning.week01.day06_main import main
 
 
-def run_agent(question: str,conversation_id: str,sessions: dict, max_iterations: int = 5) -> dict:
-    cases = example_cases()
-    messages = sessions.setdefault(conversation_id, [{"role": "user", "content": question}])
+def run_agent(question: str,conversation_id: str,sessions: dict,cases: list , max_iterations: int = 5) -> dict:
+    # cases = example_cases()
+
+    messages = sessions.setdefault(conversation_id, [])
+    messages.append({
+        "role": "user",
+        "content": question
+    })
+
     # messages = []
     # max_iterations = 5
     with create_client() as client:
@@ -22,14 +28,14 @@ def run_agent(question: str,conversation_id: str,sessions: dict, max_iterations:
                 tools=llm_tools,
             )
             message = response.choices[0].message
-            print(f"当前是{step+1}次循环，llm返回消息为 {message.tool_calls}")
+            # print(f"当前是{step+1}次循环，llm返回消息为 {message.tool_calls}")
             if not message.tool_calls:
                 # print(f"当前对话{conversation_id}的，记录为{sessions}" )
                 # sessions[conversation_id] = messages
                 # print(sessions)
                 messages.append(message.model_dump(exclude_none=True))
                 print(messages)
-                return{ "success": True,"status":"completed","message": "Agent 执行成功","data": message}
+                return{ "success": True,"status":"completed","message": "Agent 执行成功","data": message.content}
 
             # 2. 保留模型发出的请求，下一轮才能将每条工具结果与原调用配对。
             messages.append(message.model_dump(exclude_none=True))
@@ -51,7 +57,23 @@ def run_agent(question: str,conversation_id: str,sessions: dict, max_iterations:
 
 
 if __name__ == "__main__":
-    answer = run_agent("创建案件1003,案件名称为偷窃案，案件状态为已完结",conversation_id="001",sessions={},max_iterations=10)
+    sessions={}
+    cases = example_cases()
+    answer = run_agent(question="创建案件1003,案件名称为偷窃案，案件状态为已完结",
+                       conversation_id="001",
+                       sessions=sessions,
+                       max_iterations=10,
+                       cases=cases)
     print(answer)
+    print("---------------------------------------------------------")
+    answer2 = run_agent(
+        question="它的历史记录是什么？",
+        conversation_id="001",
+        sessions=sessions,
+        cases=cases,
+    )
+    print(answer2)
 
-
+    # 查看完整会话
+    print("-----------------------完整对话-----------------------------")
+    print(sessions)
