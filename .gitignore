@@ -46,3 +46,6 @@ logs/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 !outputs/.gitkeep
+
+#避免数据库上传到git
+.db
